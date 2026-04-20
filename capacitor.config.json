@@ -1,0 +1,6 @@
+{
+  "appId": "com.seunome.questtimer",
+  "appName": "Quest Timer",
+  "webDir": "www",
+  "bundledWebRuntime": false
+}

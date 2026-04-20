@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quest Timer</title>
+
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#000000">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg-image: none;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'Cinzel', serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: #fff;
+      overflow: hidden;
+      background: #000;
+      padding: 16px;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: -3%;
+      background-image: var(--bg-image);
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      transform: scale(1.06);
+      animation: fundoFlutuando 18s ease-in-out infinite alternate;
+      z-index: -2;
+      will-change: transform, background-position;
+    }
+
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(rgba(0,0,0,0.18), rgba(0,0,0,0.48));
+      z-index: -1;
+    }
+
+    @keyframes fundoFlutuando {
+      0% {
+        transform: scale(1.06) translate3d(0, 0, 0);
+        background-position: center center;
+      }
+      100% {
+        transform: scale(1.1) translate3d(0, -8px, 0);
+        background-position: center top;
+      }
+    }
+
+    .hud {
+      width: 100%;
+      max-width: 340px;
+      padding: 16px;
+      border-radius: 12px;
+      text-align: center;
+      background: rgba(0, 0, 0, 0.78);
+      backdrop-filter: blur(4px);
+      transition: box-shadow 0.3s ease, border-color 0.3s ease;
+    }
+
+    h2 {
+      margin: 0 0 12px;
+      font-size: 28px;
+    }
+
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    button,
+    input,
+    select {
+      margin: 0;
+      padding: 10px 12px;
+      border: none;
+      border-radius: 8px;
+      font-weight: bold;
+      font-family: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      background: #2f2f2f;
+      color: #fff;
+    }
+
+    button:hover {
+      filter: brightness(1.08);
+    }
+
+    input,
+    select {
+      background: rgba(255,255,255,0.95);
+      color: #111;
+    }
+
+    #targetInput,
+    #timeSelect {
+      min-width: 120px;
+    }
+
+    #timer {
+      font-size: 24px;
+      margin: 12px 0 8px;
+      min-height: 32px;
+    }
+
+    .progress {
+      height: 14px;
+      background: #222;
+      margin-top: 10px;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      transition: width 0.5s linear;
+      position: relative;
+    }
+
+    .progress-bar::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -50%;
+      width: 50%;
+      height: 100%;
+      background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(255,255,255,0.55),
+        transparent
+      );
+      animation: brilho 2s infinite;
+    }
+
+    @keyframes brilho {
+      0% { left: -50%; }
+      100% { left: 100%; }
+    }
+
+    .shinsoo {
+      border: 2px solid #ff3b30;
+      box-shadow: 0 0 18px rgba(255, 59, 48, 0.65);
+    }
+
+    .shinsoo .progress-bar {
+      background: linear-gradient(90deg, #8b0000, #ff3b30);
+    }
+
+    .chunjo {
+      border: 2px solid #ffd60a;
+      box-shadow: 0 0 18px rgba(255, 214, 10, 0.65);
+    }
+
+    .chunjo .progress-bar {
+      background: linear-gradient(90deg, #9b7b00, #ffd60a);
+    }
+
+    .jinno {
+      border: 2px solid #00d4ff;
+      box-shadow: 0 0 18px rgba(0, 212, 255, 0.65);
+    }
+
+    .jinno .progress-bar {
+      background: linear-gradient(90deg, #005f8f, #00d4ff);
+    }
+
+    .complete {
+      animation: pulse 1s infinite;
+    }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 6px #fff; }
+      50% { box-shadow: 0 0 22px #fff; }
+      100% { box-shadow: 0 0 6px #fff; }
+    }
+
+    .small-label {
+      font-size: 13px;
+      opacity: 0.9;
+      margin: 4px 0 2px;
+    }
+
+    hr {
+      border: none;
+      border-top: 1px solid rgba(255,255,255,0.15);
+      margin: 10px 0;
+    }
+  </style>
+</head>
+<body>
+  <div id="hud" class="hud">
+    <h2>Quest Timer</h2>
+
+    <div class="row">
+      <button onclick="startTimer()">Start</button>
+      <button onclick="requestNotification()">🔔</button>
+    </div>
+
+    <div class="small-label">Tempo da quest</div>
+    <div class="row">
+      <select id="timeSelect" onchange="saveTime()">
+        <option value="8">8 horas</option>
+        <option value="12">12 horas</option>
+        <option value="24">24 horas</option>
+      </select>
+    </div>
+
+    <div class="row">
+      <button onclick="applyBoost(0.9)">10%</button>
+      <button onclick="applyBoost(0.8)">20%</button>
+      <button onclick="applyBoost(0.7)">30%</button>
+    </div>
+
+    <hr>
+
+    <div class="small-label">Alvo do Auto Boost</div>
+    <div class="row">
+      <input id="targetInput" type="number" placeholder="Alvo (min)">
+      <button onclick="autoBoost()">Auto ⚙️</button>
+    </div>
+
+    <div class="small-label">Escolher reino</div>
+    <div class="row">
+      <button onclick="setReino('shinsoo')">Shinsu</button>
+      <button onclick="setReino('chunjo')">Chunjo</button>
+      <button onclick="setReino('jinno')">Jinno</button>
+    </div>
+
+    <div id="timer">Sem timer ativo</div>
+
+    <div class="progress">
+      <div id="bar" class="progress-bar"></div>
+    </div>
+
+    <div class="row" style="margin-top: 12px;">
+      <button onclick="confirmQuest()">Confirmar ✔️</button>
+    </div>
+  </div>
+
+  <script src="capacitor.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
